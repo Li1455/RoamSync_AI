@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- SEO Optimization -->
+  <title>RoamSync AI - Collaborative Travel & Shared Budget Planner</title>
+  <meta name="description" content="Simulate real-time group travel planning with AI suggestions, shared expense splitting, and day-by-day synchronized itineraries inside a premium mobile experience.">
+  
+  <!-- Style Link -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Background Ambient Glows -->
+  <div class="ambient-glow" id="ambientGlow"></div>
+
+  <div class="desktop-wrapper">
+    <!-- Desktop Mobile Viewport Simulator Frame -->
+    <main class="phone-frame">
+      <div class="phone-bezel"></div>
+      
+      <!-- Simulated iPhone Dynamic Island Hardware Mock -->
+      <div class="dynamic-island" id="dynamicIsland">
+        <div class="dynamic-island-camera"></div>
+        <div class="dynamic-island-sensor"></div>
+      </div>
+      
+      <!-- Simulated Phone Screen Content Container -->
+      <div class="phone-screen">
+        
+        <!-- Standardized Header -->
+        <header class="app-header">
+          <div class="header-brand">
+            <div class="brand-icon">
+              <i data-lucide="plane-takeoff"></i>
+            </div>
+            <h1 class="brand-title" id="mainHeading">RoamSync AI</h1>
+          </div>
+          <div class="header-actions">
+            <div class="sync-status">
+              <span class="sync-dot"></span>
+              <span>Syncing</span>
+            </div>
+            <div class="group-avatars-trigger" id="avatarStackTrigger" title="View Group Members">
+              <div class="avatar-stack" id="headerAvatarStack">
+                <!-- Javascript will populate group avatars -->
+              </div>
+            </div>
+          </div>
+        </header>
+        
+        <!-- Tab Content Scroller Container -->
+        <div class="panel-container" id="panelContainer">
+          
+          <!-- TAB 1: DYNAMIC CHAT PANEL (DEFAULT) -->
+          <section class="tab-panel active" id="panel-chat" aria-label="AI Chat Panel">
+            <div class="chat-container">
+              <!-- Sub Header Toggle between AI Agent and Group Chat -->
+              <div class="chat-header-toggle">
+                <div class="toggle-pill-box">
+                  <button class="toggle-pill active" id="chat-toggle-ai" onclick="switchChatMode('ai')">
+                    <i data-lucide="sparkles" style="display:inline-block; width:12px; height:12px; margin-right:4px; vertical-align:middle;"></i>AI Agent
+                  </button>
+                  <button class="toggle-pill" id="chat-toggle-group" onclick="switchChatMode('group')">
+                    <i data-lucide="users" style="display:inline-block; width:12px; height:12px; margin-right:4px; vertical-align:middle;"></i>Group Chat
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Chat Stream -->
+              <div class="chat-messages" id="chatMessages">
+                <!-- Dynamically filled by app.js -->
+              </div>
+              
+              <!-- Smart Prompt suggestion pills -->
+              <div class="suggestion-area" id="suggestionArea">
+                <!-- Dynamically filled by app.js -->
+              </div>
+              
+              <!-- Fixed Chat Input Section -->
+              <div class="chat-input-area">
+                <div class="input-box-wrapper">
+                  <input type="text" class="chat-input" id="chatInputField" placeholder="Ask AI to suggest flights, hotels..." autocomplete="off">
+                  <button class="chat-input-action-btn" id="voiceMockBtn" title="Mock Voice Input">
+                    <i data-lucide="mic"></i>
+                  </button>
+                </div>
+                <button class="send-btn" id="chatSendBtn" title="Send Message" aria-label="Send Message">
+                  <i data-lucide="arrow-up" style="width:20px; height:20px;"></i>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: CHRONOLOGICAL ITINERARY PANEL -->
+          <section class="tab-panel" id="panel-itinerary" aria-label="Timeline Itinerary Panel">
+            <div class="panel-scroller">
+              <div class="section-header">
+                <h2 class="section-title">
+                  <i data-lucide="calendar-days"></i>Family Itinerary
+                </h2>
+                <button class="add-itinerary-btn" id="openAddEventBtn">
+                  <i data-lucide="plus"></i>Event
+                </button>
+              </div>
+              
+              <!-- Dynamic Event List -->
+              <div class="itinerary-timeline" id="itineraryTimeline">
+                <!-- Dynamically rendered timeline events by app.js -->
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: BUDGET & COST EXPENSE PANEL -->
+          <section class="tab-panel" id="panel-budget" aria-label="Budget Analytics Panel">
+            <div class="panel-scroller">
+              <h2 class="section-title" style="margin-bottom:12px;">
+                <i data-lucide="wallet"></i>Budget Tracker
+              </h2>
+              
+              <!-- Current Spent Hero Deck -->
+              <div class="budget-hero">
+                <div class="budget-hero-row">
+                  <div class="budget-spent-block">
+                    <span class="budget-hero-label">Total Expense</span>
+                    <span class="budget-big-number" id="budgetSpentText">$0.00</span>
+                  </div>
+                  <div class="budget-limit-block">
+                    <span class="budget-hero-label">Budget Limit</span>
+                    <div class="budget-limit-number" id="budgetLimitText">$4,500.00</div>
+                  </div>
+                </div>
+                
+                <div class="budget-progress-container">
+                  <div class="budget-progress-track">
+                    <div class="budget-progress-bar" id="budgetProgressBar"></div>
+                  </div>
+                  <div class="budget-progress-stats">
+                    <span id="budgetPercentText">0% spent</span>
+                    <span id="budgetRemainingText">Remaining: $4,500.00</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Categories Breakdown Horizontal Lists -->
+              <div class="category-grid" id="budgetCategoryGrid">
+                <div class="category-card">
+                  <div class="category-icon"><i data-lucide="plane"></i></div>
+                  <span class="category-name">Flights</span>
+                  <span class="category-value" id="cat-flights-spent">$0</span>
+                </div>
+                <div class="category-card">
+                  <div class="category-icon"><i data-lucide="hotel"></i></div>
+                  <span class="category-name">Hotels</span>
+                  <span class="category-value" id="cat-hotels-spent">$0</span>
+                </div>
+                <div class="category-card">
+                  <div class="category-icon"><i data-lucide="utensils"></i></div>
+                  <span class="category-name">Dining</span>
+                  <span class="category-value" id="cat-dining-spent">$0</span>
+                </div>
+                <div class="category-card">
+                  <div class="category-icon"><i data-lucide="ticket"></i></div>
+                  <span class="category-name">Activities</span>
+                  <span class="category-value" id="cat-activities-spent">$0</span>
+                </div>
+              </div>
+
+              <!-- Shared Repayments Split Ledger -->
+              <div class="card-panel">
+                <h3 class="section-title" style="font-size:0.9rem;">
+                  <i data-lucide="arrow-left-right" style="width:16px; height:16px;"></i>Group Split Settlement
+                </h3>
+                <div class="split-ledger" id="splitLedgerBox">
+                  <!-- Dynamically populated splits by app.js -->
+                </div>
+              </div>
+
+              <!-- Quick Log Form for Custom/Food expenses -->
+              <div class="card-panel">
+                <h3 class="section-title" style="font-size:0.9rem;">
+                  <i data-lucide="plus-circle" style="width:16px; height:16px;"></i>Log Shared Expense
+                </h3>
+                <form class="expense-form" id="expenseAddForm" onsubmit="handleManualExpense(event)">
+                  <div class="form-group-full">
+                    <label class="form-label" for="exp-title">Description</label>
+                    <input type="text" class="form-input" id="exp-title" placeholder="e.g. Ramen Lunch, Souvenirs" required>
+                  </div>
+                  <div>
+                    <label class="form-label" for="exp-amount">Amount ($)</label>
+                    <input type="number" class="form-input" id="exp-amount" placeholder="0.00" step="0.01" min="1" required>
+                  </div>
+                  <div>
+                    <label class="form-label" for="exp-category">Category</label>
+                    <select class="form-input" id="exp-category" style="background:#1b192e;">
+                      <option value="flights">Flights</option>
+                      <option value="hotels">Hotels</option>
+                      <option value="dining" selected>Dining</option>
+                      <option value="activities">Activities</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" for="exp-payer">Paid By</label>
+                    <select class="form-input" id="exp-payer" style="background:#1b192e;">
+                      <!-- Populated dynamically -->
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" for="exp-split">Split Strategy</label>
+                    <select class="form-input" id="exp-split" style="background:#1b192e;">
+                      <option value="equal" selected>Split Equally (1/4)</option>
+                      <option value="self">You Only</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="form-btn">Add Shared Expense</button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 4: GROUP SYNC & COLLABORATIVE POLL PANEL -->
+          <section class="tab-panel" id="panel-sync" aria-label="Collaborative Sync Panel">
+            <div class="panel-scroller">
+              <h2 class="section-title" style="margin-bottom:12px;">
+                <i data-lucide="users"></i>Co-Travelers
+              </h2>
+              
+              <!-- Live Group Status Board -->
+              <div class="status-grid" id="memberStatusGrid">
+                <!-- Dynamically populated group members list -->
+              </div>
+              
+              <!-- Collaborative AI proposed activities voting pool -->
+              <h2 class="section-title" style="margin-top:8px; margin-bottom:12px;">
+                <i data-lucide="vote"></i>Group Activity Polls
+              </h2>
+              <div class="poll-box" id="activityPollBox">
+                <!-- Dynamically populated activities polls -->
+              </div>
+
+              <!-- Simulated Synchronization Stream feed alerts -->
+              <div class="live-stream-box">
+                <div class="stream-pulse">
+                  <div class="stream-pulse-dot"></div>
+                </div>
+                <div class="stream-content">
+                  <span class="stream-title" id="streamAlertText">Liam synced travel details 2 mins ago</span>
+                  <span class="stream-time">Live Status Feed</span>
+                </div>
+              </div>
+            </div>
+          </section>
+          
+        </div>
+        
+        <!-- Glassmorphic Bottom Navigation Bar -->
+        <nav class="bottom-nav">
+          <button class="nav-item active" onclick="switchTab('chat')" id="nav-chat" aria-label="Open Chat">
+            <div class="nav-icon-wrap">
+              <i data-lucide="message-square"></i>
+            </div>
+            <span>Chat</span>
+          </button>
+          
+          <button class="nav-item" onclick="switchTab('itinerary')" id="nav-itinerary" aria-label="Open Itinerary">
+            <div class="nav-icon-wrap">
+              <i data-lucide="map"></i>
+            </div>
+            <span>Itinerary</span>
+          </button>
+          
+          <button class="nav-item" onclick="switchTab('budget')" id="nav-budget" aria-label="Open Budget">
+            <div class="nav-icon-wrap">
+              <i data-lucide="wallet"></i>
+            </div>
+            <span>Budget</span>
+          </button>
+          
+          <button class="nav-item" onclick="switchTab('sync')" id="nav-sync" aria-label="Open Group Sync">
+            <div class="nav-icon-wrap">
+              <i data-lucide="refresh-cw"></i>
+            </div>
+            <span>Group Sync</span>
+          </button>
+        </nav>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Dynamic Event Modal Popup -->
+  <dialog id="eventAddModal" style="background:rgba(10,9,20,0.95); border:1px solid rgba(255,255,255,0.1); border-radius:24px; padding:20px; color:white; max-width:340px; margin:auto; box-shadow:0 10px 40px rgba(0,0,0,0.8); backdrop-filter:blur(15px); outline:none;">
+    <h3 style="margin-bottom:12px; font-family:'Outfit', sans-serif; font-size:1.1rem; display:flex; align-items:center; gap:8px;">
+      <i data-lucide="plus-circle" style="color:var(--accent-primary);"></i>Create Custom Event
+    </h3>
+    <form method="dialog" id="manualItineraryForm" onsubmit="handleManualItinerary(event)">
+      <div style="margin-bottom:10px;">
+        <label class="form-label">Day</label>
+        <select class="form-input" id="it-day" style="background:#1b192e;">
+          <option value="1">Day 1: Tokyo Arrival</option>
+          <option value="2">Day 2: Historic Asakusa</option>
+          <option value="3">Day 3: Shibuya & Harajuku</option>
+          <option value="4">Day 4: Departure</option>
+        </select>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="form-label">Time</label>
+        <input type="text" class="form-input" id="it-time" placeholder="e.g. 10:00 AM, Evening" required>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="form-label">Event Title</label>
+        <input type="text" class="form-input" id="it-title" placeholder="e.g. Sensoji Temple Visit" required>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="form-label">Cost ($ if applicable)</label>
+        <input type="number" class="form-input" id="it-cost" placeholder="0" min="0">
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px;">
+        <button type="button" onclick="document.getElementById('eventAddModal').close()" style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); padding:8px 14px; border-radius:10px; color:white; font-size:0.75rem; cursor:pointer;">Cancel</button>
+        <button type="submit" style="background:var(--accent-gradient); border:none; padding:8px 14px; border-radius:10px; color:white; font-weight:600; font-size:0.75rem; cursor:pointer;">Create Event</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Javascript Logic Link -->
+  <script src="app.js"></script>
+
+</body>
+</html>
